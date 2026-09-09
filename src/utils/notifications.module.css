@@ -1,0 +1,11 @@
+.root {
+  border-radius: 8px;
+}
+
+.title {
+  font-weight: 700;
+}
+
+.description {
+  color: #555;
+}
