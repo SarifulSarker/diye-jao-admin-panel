@@ -2,7 +2,7 @@ import { Button, Flex, Select } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { IconCalendar } from "@tabler/icons-react";
 import dayjs from "dayjs";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import RefreshBtn from "../Global/RefreshBtn";
 import SearchInput from "../Global/SearchInput";
 
@@ -15,6 +15,9 @@ const STATUS_OPTIONS = [
 
 const TODAY = dayjs().format("YYYY-MM-DD");
 
+const toDateObj = (str) => (str ? new Date(str) : null);
+const toDateStr = (date) => (date ? dayjs(date).format("YYYY-MM-DD") : null);
+
 const OrderFilters = ({
   handleRefresh,
   handleSearch,
@@ -24,8 +27,40 @@ const OrderFilters = ({
   dateRange,
   setDateRange,
 }) => {
+  // Submit না করা পর্যন্ত এই draft state-এই date রাখবে, parent-এ যাবে না
+  const [draftStart, setDraftStart] = useState(toDateObj(dateRange[0]));
+  const [draftEnd, setDraftEnd] = useState(toDateObj(dateRange[1]));
+
+  // Today/All বাটন বা বাইরে থেকে dateRange change হলে draft-ও sync হবে
+  useEffect(() => {
+    setDraftStart(toDateObj(dateRange[0]));
+    setDraftEnd(toDateObj(dateRange[1]));
+  }, [dateRange]);
+
   const isToday = dateRange[0] === TODAY && dateRange[1] === TODAY;
   const isAll = !dateRange[0] && !dateRange[1];
+
+  const handleStartChange = (date) => {
+    setDraftStart(date);
+    // start clear করলে end-ও clear হয়ে যাবে
+    if (!date) setDraftEnd(null);
+  };
+
+  const handleSubmit = () => {
+    setDateRange([toDateStr(draftStart), toDateStr(draftEnd)]);
+  };
+
+  const handleToday = () => {
+    setDraftStart(new Date());
+    setDraftEnd(new Date());
+    setDateRange([TODAY, TODAY]);
+  };
+
+  const handleAll = () => {
+    setDraftStart(null);
+    setDraftEnd(null);
+    setDateRange([null, null]);
+  };
 
   return (
     <div>
@@ -50,27 +85,32 @@ const OrderFilters = ({
           />
 
           <DatePickerInput
-            type="range"
-            placeholder="Select date range"
+            placeholder="Start Date"
             leftSection={<IconCalendar size={16} />}
-            value={[
-              dateRange[0] ? new Date(dateRange[0]) : null,
-              dateRange[1] ? new Date(dateRange[1]) : null,
-            ]}
-            onChange={(value) => {
-              const [from, to] = value;
-              setDateRange([
-                from ? dayjs(from).format("YYYY-MM-DD") : null,
-                to ? dayjs(to).format("YYYY-MM-DD") : null,
-              ]);
-            }}
+            value={draftStart}
+            onChange={handleStartChange}
             clearable
+            maxDate={draftEnd || undefined}
           />
+
+          <DatePickerInput
+            placeholder="End Date"
+            leftSection={<IconCalendar size={16} />}
+            value={draftEnd}
+            onChange={setDraftEnd}
+            clearable
+            disabled={!draftStart}
+            minDate={draftStart || undefined}
+          />
+
+          <Button size="xs" onClick={handleSubmit}>
+            Submit
+          </Button>
 
           <Button
             variant={isToday ? "filled" : "light"}
             size="xs"
-            onClick={() => setDateRange([TODAY, TODAY])}
+            onClick={handleToday}
           >
             Today
           </Button>
@@ -78,7 +118,7 @@ const OrderFilters = ({
           <Button
             variant={isAll ? "filled" : "light"}
             size="xs"
-            onClick={() => setDateRange([null, null])}
+            onClick={handleAll}
           >
             All Orders
           </Button>

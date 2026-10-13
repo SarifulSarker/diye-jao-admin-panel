@@ -73,7 +73,7 @@ const NavItems = [
     permissionModule: AppPermissionModule.SETTINGS,
   },
   {
-    label: "Homepage Featured Items",
+    label: "Homepage Items",
     icon: IconStar,
     link: urls.HOME_FEATURED_ITEMS,
     accessWeight: userWeights.SUPER_ADMIN,

@@ -88,7 +88,7 @@ const PrivateLayout = () => {
   return (
     <AppShell
       header={{ height: 80 }}
-      navbar={{ width: 80, breakpoint: "sm", collapsed: { mobile: !opened } }}
+      navbar={{ width: 220, breakpoint: "sm", collapsed: { mobile: !opened } }}
       padding="md"
     >
       {" "}

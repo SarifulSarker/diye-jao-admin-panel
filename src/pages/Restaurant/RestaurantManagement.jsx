@@ -31,7 +31,7 @@ const RestaurantManagement = () => {
   const [detailsModal, detailsModalHandlers] = useDisclosure(false);
 
   useEffect(() => {
-    document.title = "Restaurant Management | Food চাই";
+    document.title = "Restaurant Management | Diye jao";
   }, []);
 
   const tableHeaders = [

@@ -19,7 +19,7 @@ export const OFFERS = "/offers";
 export const SETTINGS = "/settings";
 export const USERS = "/settings/users";
 
-export const LOGS = "/settings/logs";
+export const  ACTION_LOGS = "/settings/action-logs";
 export const ERROR_LOGS = "/settings/error-logs";
 export const ROLES = "/settings/roles";
 export const HOME_FEATURED_ITEMS = "/homepage-featured";

@@ -89,7 +89,7 @@ const OrderManagement = () => {
     {
       key: "sl",
       headerTitle: "SL",
-      row: (v, row, index) => (page - 1) * PAGE_SIZE + index + 1,
+      row: (v, row, index) => total - ((page - 1) * PAGE_SIZE + index),
     },
     {
       key: "customer.name",

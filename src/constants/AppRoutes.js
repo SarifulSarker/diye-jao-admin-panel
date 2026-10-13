@@ -12,6 +12,8 @@ import SettingsManagement from "@/pages/Settings/SettingsManagement";
 import RoleManagement from "@/pages/Role/RoleManagement";
 import offerManagement from "@/pages/offer/offerManagement";
 import HomepageFeaturedPage from "@/pages/Menu-Item/homepage-featured";
+import ErrorLogs from "@/pages/ErrorLogs/ErrorLogs";
+import ActionLogs from "@/pages/ActionLogs/ActionLogs";
 
 const routes = [
   // UNPROTECTED ROUTES
@@ -81,14 +83,26 @@ const routes = [
     Element: offerManagement,
     isIndexUrl: false,
     isProtected: true,
-  },{
+  },
+  {
     path: urls.HOME_FEATURED_ITEMS,
-    Element: HomepageFeaturedPage ,
+    Element: HomepageFeaturedPage,
     isIndexUrl: false,
     isProtected: true,
   },
   {
-  }
+    path: urls.ERROR_LOGS,
+    Element: ErrorLogs,
+    isIndexUrl: false,
+    isProtected: true,
+  },
+  {
+    path: urls.ACTION_LOGS,
+    Element: ActionLogs,
+    isIndexUrl: false,
+    isProtected: true,
+  },
+  {},
 ];
 
 export default routes;
