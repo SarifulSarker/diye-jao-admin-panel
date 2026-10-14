@@ -12,7 +12,7 @@ const RouteWrapper = () => {
   const appUser = useSelector((state) => state.auth.user);
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/admin">
       <Routes>
         {appRoutes.map((route) => {
           const { path, Element, isProtected, isIndexUrl, onlyAdminAccess } =
