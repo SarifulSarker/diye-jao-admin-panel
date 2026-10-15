@@ -1,28 +1,29 @@
 import { Loader, Stack } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
+
+import { DASHBOARD } from "../constants/AppUrls";
 import { authActions } from "../store/reducers/authReducer";
 import { handleErrorResponse } from "../utils/utils";
 import { SignOutApi } from "../services/auth";
 import { NotificationUtil } from "../utils/notifications";
+
 const PublicLayout = () => {
   const isAuth = useSelector((state) => state.auth.isAuth);
-
-  const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
+  const signOutStarted = useRef(false);
 
-  const { mutate: signOutMutate, isLoading: isSigningOut } = useMutation({
-    mutationFn: async () => await SignOutApi(),
-    onSuccess: (data) => {
+  const isSigninRoute = location.pathname === "/";
+  const isSignupRoute = location.pathname.startsWith("/signup/");
+  const isInviteRoute = location.pathname.startsWith("/invite/");
+
+  const { mutate: signOutMutate, isPending: isSigningOut } = useMutation({
+    mutationFn: SignOutApi,
+    onSuccess: () => {
       dispatch(authActions.signout());
-      NotificationUtil({
-        title: "See you soon!",
-        message: "You have been logged out!",
-        success: false,
-      });
-      //navigate(window.location.href);
     },
     onError: (error) => {
       handleErrorResponse(error);
@@ -30,16 +31,13 @@ const PublicLayout = () => {
   });
 
   useEffect(() => {
-    if (window.location.href.includes("/signup/")) {
+    if (isSignupRoute && isAuth && !signOutStarted.current) {
+      signOutStarted.current = true;
       signOutMutate();
-    } else {
-      if (isAuth) {
-        window.location.href = "/dashboard";
-      }
     }
-  }, []);
+  }, [isSignupRoute, isAuth, signOutMutate]);
 
-  if (isAuth && !window.location.href.includes("/invite/")) {
+  if (isSigningOut) {
     return (
       <Stack
         style={{
@@ -52,6 +50,10 @@ const PublicLayout = () => {
         <Loader />
       </Stack>
     );
+  }
+
+  if (isAuth && isSigninRoute && !isInviteRoute) {
+    return <Navigate to={DASHBOARD} replace />;
   }
 
   return <Outlet />;
